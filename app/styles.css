@@ -459,6 +459,7 @@ ul.plain { margin: 0 0 8px; padding-left: 18px; }
   .toolbar:not(.show-filters):not(.has-filters) #fImportant,
   .toolbar:not(.show-filters):not(.has-filters) #fStatus { display: none; }
   .a-full { display: none; }
+  .print-text { display: none; }
   .a-short { display: inline; }
   .done-btn { width: 36px; height: 36px; }
   .task-line { flex-wrap: wrap; row-gap: 3px; }

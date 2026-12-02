@@ -1,6 +1,6 @@
 {
   "name": "wiedervorlage",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Wiedervorlage – lokale, offlinefähige Aufgaben-Wiedervorlage (PIA)",
   "scripts": {

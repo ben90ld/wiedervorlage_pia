@@ -1358,6 +1358,7 @@
       h('div', { class: 'card inner keys' }, [
         kv('N', 'Neue Aufgabe (Fokus in die Schnelleingabe)'),
         kv('/', 'Suchen'),
+        kv('P', 'Tages- oder Gesamtliste als PDF'),
         kv('Enter', 'Speichern bzw. Aufgabe öffnen'),
         kv('↑ ↓', 'In der Liste bewegen'),
         kv('E', 'Erledigt'),
@@ -1817,6 +1818,77 @@
   }
   WV.ui.openImport = openImport;
 
+  // ---------- Liste als PDF (Tagesliste / Gesamtliste) ----------
+  var PRINT_KEY = 'wv-print';
+  function printPrefs() {
+    var d = { kind: 'today', patients: true, notes: false, linesToday: 1, linesAll: 0 };
+    try { Object.assign(d, JSON.parse(root.localStorage.getItem(PRINT_KEY) || '{}')); } catch (e) { /* Standard */ }
+    return d;
+  }
+  function savePrintPrefs(p) { try { root.localStorage.setItem(PRINT_KEY, JSON.stringify(p)); } catch (e) { /* nicht kritisch */ } }
+
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = doc.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    doc.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 60000);
+  }
+
+  function openPrint() {
+    var dlg = $('dlgPrint');
+    var pr = printPrefs();
+    var nToday = WV.printList.collect(S, 'today').count, nAll = WV.printList.collect(S, 'all').count;
+    var hasNotes = false;
+    S.local.forEach(function (l) { if (l && l.note) hasNotes = true; });
+    var kindSeg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Umfang' });
+    var linesSel = h('select', { id: 'prLines', 'aria-label': 'Schreiblinien je Aufgabe' }, [
+      h('option', { value: '0' }, 'keine'), h('option', { value: '1' }, '1 Linie'), h('option', { value: '2' }, '2 Linien')]);
+    function setKind(k) {
+      pr.kind = k; paintSeg(kindSeg, k);
+      linesSel.value = String(k === 'today' ? pr.linesToday : pr.linesAll);
+    }
+    buildSeg(kindSeg, [['today', 'Tagesliste (' + nToday + ')', 'Heute & überfällig'], ['all', 'Gesamtliste (' + nAll + ')', 'Alle offenen Aufgaben']], setKind);
+    linesSel.addEventListener('change', function () { if (pr.kind === 'today') pr.linesToday = Number(linesSel.value); else pr.linesAll = Number(linesSel.value); });
+    var cbPat = h('input', { type: 'checkbox', id: 'prPatients' }); cbPat.checked = pr.patients !== false;
+    var cbNotes = h('input', { type: 'checkbox', id: 'prNotes' }); cbNotes.checked = !!pr.notes;
+    function make() {
+      pr.patients = cbPat.checked; pr.notes = hasNotes && cbNotes.checked;
+      savePrintPrefs(pr);
+      var r = WV.printList.build(S, pr.kind, { patients: pr.patients, notes: pr.notes, lines: pr.kind === 'today' ? pr.linesToday : pr.linesAll });
+      return { r: r, blob: new Blob([r.bytes], { type: 'application/pdf' }) };
+    }
+    var btnOpen = h('button', { type: 'button', class: 'btn primary', id: 'prOpen' }, [icon('printer'), 'Öffnen und drucken']);
+    var btnDl = h('button', { type: 'button', class: 'btn', id: 'prDownload' }, [icon('download'), 'PDF herunterladen']);
+    btnOpen.addEventListener('click', function () {
+      var x = make();
+      var url = URL.createObjectURL(x.blob);
+      var w = null;
+      try { w = root.open(url, '_blank'); } catch (e) { w = null; }
+      if (!w) { downloadBlob(x.blob, x.r.filename); toast('PDF wurde heruntergeladen – bitte dort öffnen und drucken.', { timeout: 5000 }); }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+      dlg.close();
+    });
+    btnDl.addEventListener('click', function () {
+      var x = make();
+      downloadBlob(x.blob, x.r.filename);
+      dlg.close();
+      toast(x.r.filename + ' (' + x.r.count + ' Aufgaben, ' + x.r.pages + (x.r.pages === 1 ? ' Seite' : ' Seiten') + ')', { timeout: 4000 });
+    });
+    dialogShell(dlg, 'prHead', 'Liste als PDF', [
+      h('div', { class: 'field' }, [h('span', { class: 'opt-label' }, 'Umfang'), kindSeg]),
+      h('p', { class: 'muted' }, 'Tagesliste: alle Aufgaben unter „Heute & überfällig“ – zum Abhaken und Ergänzen per Hand. Gesamtliste: alle offenen Aufgaben nach Bereichen. Reihenfolge wie in der App.'),
+      h('label', { class: 'check' }, [cbPat, ' Patientenkürzel drucken']),
+      hasNotes ? h('label', { class: 'check' }, [cbNotes, ' Notizen dieses Geräts drucken']) : null,
+      h('label', { class: 'field' }, [h('span', { class: 'opt-label' }, 'Schreiblinien je Aufgabe'), linesSel]),
+      h('p', { class: 'hint-line warn' }, 'Die PDF ist nicht verschlüsselt. Mit Patientenkürzeln bitte nur auf dem Dienstgerät speichern und Ausdrucke nach Gebrauch vernichten.')
+    ], [h('button', { type: 'button', class: 'btn', onclick: function () { dlg.close(); } }, 'Abbrechen'), btnDl, btnOpen]);
+    setKind(pr.kind === 'all' ? 'all' : 'today');
+    if (!dlg.open) dlg.showModal();
+    btnOpen.focus();
+  }
+  WV.ui.openPrint = openPrint;
+
   // ---------- Darstellung ----------
   function applyTheme() {
     doc.documentElement.setAttribute('data-theme', S.ui.theme || 'auto');
@@ -1872,6 +1944,7 @@
     var k = e.key;
     if (k === 'n' || k === 'N') { e.preventDefault(); $('qTitle').focus(); return; }
     if (k === '/') { e.preventDefault(); $('search').focus(); $('search').select(); return; }
+    if (k === 'p' || k === 'P') { e.preventDefault(); openPrint(); return; }
     var rowEl = t && t.closest ? t.closest('.task') : null;
     if (!rowEl) return;
     var id = rowEl.getAttribute('data-id');
@@ -1907,6 +1980,9 @@
       }
     });
     $('btnSettings').addEventListener('click', openSettings);
+    $('btnPrint').appendChild(icon('printer'));
+    $('btnPrint').appendChild(h('span', { class: 'print-text' }, 'PDF / Drucken'));
+    $('btnPrint').addEventListener('click', openPrint);
     $('footVersion').textContent = 'Wiedervorlage ' + WV.VERSION + (S.isFile ? ' · lokale Datei' : '');
     initQuick();
     initFilters();

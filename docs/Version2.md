@@ -23,3 +23,14 @@
 ## Kompatibilität
 
 Bestehende Daten bleiben erhalten; bisher als „wichtig“ markierte Aufgaben gelten als ★. Ältere Sicherungsdateien lassen sich weiterhin laden.
+
+## Version 2.1: Liste als PDF
+
+- Knopf **PDF / Drucken** in der Leiste unter der Schnelleingabe (Taste **P**).
+- **Tagesliste:** alle Aufgaben unter „Heute & überfällig“ mit Kästchen zum Abhaken, Fristmeldung, Erstelldatum, Sternen, Aufwand, je Aufgabe Schreiblinien und unten ein Notizbereich.
+- **Gesamtliste:** alle offenen Aufgaben nach Bereichen (Heute & überfällig, Nächste 7 Tage, Später, Wiedervorlage unbekannt), mehrseitig mit Seitenzahlen.
+- Wählbar: Patientenkürzel drucken, Notizen dieses Geräts drucken, 0–2 Schreiblinien je Aufgabe. Die Auswahl wird gemerkt.
+- **Öffnen und drucken** öffnet die PDF in einem neuen Tab (Chrome-PDF-Ansicht → Drucken); **PDF herunterladen** speichert die Datei `Wiedervorlage_Tagesliste_JJJJ-MM-TT.pdf`.
+- Die PDF wird vollständig im Browser erzeugt (auch offline); es werden keine Daten übertragen.
+- Die PDF ist **nicht verschlüsselt**. Mit Patientenkürzeln nur auf dem Dienstgerät speichern, Ausdrucke nach Gebrauch vernichten.
+- Beispiele mit fiktiven Daten: `docs/Beispiel_Tagesliste_fiktiv.pdf`, `docs/Beispiel_Gesamtliste_fiktiv.pdf`.

@@ -37,6 +37,7 @@
     lock: [['rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }], ['path', { d: 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3' }]],
     restore: [['path', { d: 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3' }], ['path', { d: 'M4.5 4.5v4h4' }]],
     chevron: [['path', { d: 'm9 6 6 6-6 6' }]],
+    printer: [['path', { d: 'M7 8V3.5h10V8' }], ['rect', { x: 3.5, y: 8, width: 17, height: 8.5, rx: 1.5 }], ['path', { d: 'M7 14h10v6.5H7z' }], ['path', { d: 'M17 11h.01' }]],
     calendar: [['rect', { x: 4, y: 5, width: 16, height: 15, rx: 2 }], ['path', { d: 'M4 10h16M8.5 3v4M15.5 3v4' }]],
     flag: [['path', { d: 'M6 21V4M6 4h11l-2.5 4L17 12H6' }]],
     shield: [['path', { d: 'M12 3 5 6v5.5c0 4.4 3 7.9 7 9.5 4-1.6 7-5.1 7-9.5V6z' }], ['path', { d: 'm9 12 2 2 4-4' }]],
